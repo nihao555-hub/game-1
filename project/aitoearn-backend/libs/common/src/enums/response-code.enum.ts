@@ -45,6 +45,7 @@ export enum ResponseCode {
   VideoUploadFailed = 12308,
   DraftGenerationMemoryNotFound = 12309,
   ImageModerationFailed = 12310,
+  VideoModerationFailed = 12311,
 
   // 12600-12699: account（社交账号）
   AccountNotFound = 12600,

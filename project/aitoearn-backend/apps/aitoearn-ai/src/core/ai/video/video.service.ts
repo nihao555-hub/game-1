@@ -27,6 +27,7 @@ import {
 } from './video.dto'
 import { VideoTaskInput } from './video.vo'
 import { VolcengineVideoService } from './volcengine/volcengine.service'
+import { WuyinVideoService } from './wuyin/wuyin.service'
 
 @Injectable()
 export class VideoService {
@@ -44,6 +45,7 @@ export class VideoService {
     private readonly openaiVideoService: OpenAIVideoService,
     private readonly grokVideoService: GrokVideoService,
     private readonly dashscopeVideoService: DashscopeVideoService,
+    private readonly wuyinVideoService: WuyinVideoService,
     @Optional() private readonly relayVideoService?: RelayVideoService,
   ) {}
 
@@ -90,6 +92,9 @@ export class VideoService {
       case AiLogChannel.Dashscope:
         response = await this.dashscopeVideoService.createFromRequest(request)
         break
+      case AiLogChannel.Wuyin:
+        response = await this.wuyinVideoService.createFromRequest(request)
+        break
       case AiLogChannel.Relay:
         response = await this.requireChannel(this.relayVideoService).createFromRequest(request)
         break
@@ -125,6 +130,9 @@ export class VideoService {
         break
       case AiLogChannel.Dashscope:
         input = this.dashscopeVideoService.extractInput(aiLog.request)
+        break
+      case AiLogChannel.Wuyin:
+        input = this.wuyinVideoService.extractInput(aiLog.request)
         break
       case AiLogChannel.Relay:
         input = this.requireChannel(this.relayVideoService).extractInput(aiLog.request)
@@ -210,6 +218,7 @@ export class VideoService {
       case AiLogChannel.Grok:
       case AiLogChannel.Dashscope:
       case AiLogChannel.Relay:
+      case AiLogChannel.Wuyin:
         await this.ensureSavedVideoMedia(aiLog as VideoAiLog)
     }
   }
@@ -228,6 +237,8 @@ export class VideoService {
         return this.grokVideoService.getTaskResult(aiLog.response)
       case AiLogChannel.Dashscope:
         return this.dashscopeVideoService.getTaskResult(aiLog.response)
+      case AiLogChannel.Wuyin:
+        return this.wuyinVideoService.getTaskResult(aiLog.response)
       case AiLogChannel.Relay:
         return this.requireChannel(this.relayVideoService).getTaskResult(aiLog.response)
       default:
@@ -253,6 +264,7 @@ export class VideoService {
       case AiLogChannel.Grok:
       case AiLogChannel.Dashscope:
       case AiLogChannel.Relay:
+      case AiLogChannel.Wuyin:
         return this.transformToCommonResponse(aiLog as VideoAiLog)
       default:
         throw new AppException(ResponseCode.InvalidAiTaskId)
@@ -269,6 +281,7 @@ export class VideoService {
         AiLogChannel.Grok,
         AiLogChannel.Dashscope,
         AiLogChannel.Relay,
+        AiLogChannel.Wuyin,
       ],
     })
 
@@ -280,6 +293,7 @@ export class VideoService {
           case AiLogChannel.Grok:
           case AiLogChannel.Dashscope:
           case AiLogChannel.Relay:
+          case AiLogChannel.Wuyin:
             return this.transformToCommonResponse(log as VideoAiLog)
           default:
             throw new AppException(ResponseCode.InvalidAiTaskId)

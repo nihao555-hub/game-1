@@ -12,6 +12,7 @@ import { grsaiConfigSchema } from './core/ai/libs/grsai'
 import { openaiConfigSchema } from './core/ai/libs/openai'
 import { relayConfigSchema } from './core/ai/libs/relay/relay.config'
 import { volcengineConfigSchema } from './core/ai/libs/volcengine'
+import { wuyinConfigSchema } from './core/ai/libs/wuyin'
 
 const videoModelInputConstraintSchema = z.object({
   maxCount: z.number().int().min(0).optional(),
@@ -128,6 +129,7 @@ export const aiConfigSchema = z.object({
   dashscope: dashscopeConfigSchema,
   gemini: geminiConfigSchema,
   grsai: grsaiConfigSchema.optional(),
+  wuyin: wuyinConfigSchema.optional(),
   relay: relayConfigSchema.optional(),
   anthropic: z.object({
     baseUrl: z.string(),

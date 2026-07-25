@@ -7,6 +7,7 @@ import type {
   TypedAiLog,
   UserVideoGenerationAiLogRequest,
   VolcengineVideoAiLogRequest,
+  WuyinVideoAiLogRequest,
 } from '@yikart/mongodb'
 import type { RelayVideoCallbackDto } from '../libs/relay/relay.interface'
 import type { DashscopeVideoCallbackDto } from './dashscope'
@@ -51,6 +52,18 @@ export type RelayVideoAiLog = VideoAiLogBase & {
   request: RelayVideoAiLogRequest
   response?: RelayVideoCallbackDto & SavedVideoMediaInfo
 }
+export interface WuyinVideoCallbackDto {
+  id: string
+  status: 0 | 1 | 2 | 3
+  videoUrl?: string
+  error?: string
+}
+
+export type WuyinVideoAiLog = VideoAiLogBase & {
+  channel: AiLogChannel.Wuyin
+  request: WuyinVideoAiLogRequest
+  response?: WuyinVideoCallbackDto & SavedVideoMediaInfo
+}
 
 export type UserRequestedVideoAiLog = VideoAiLogBase & {
   request: UserVideoGenerationAiLogRequest
@@ -62,6 +75,7 @@ export interface VideoAiLogByChannelMap {
   [AiLogChannel.Grok]: GrokVideoAiLog
   [AiLogChannel.Dashscope]: DashscopeVideoAiLog
   [AiLogChannel.Relay]: RelayVideoAiLog
+  [AiLogChannel.Wuyin]: WuyinVideoAiLog
 }
 
 export type VideoAiLogByChannel<C extends keyof VideoAiLogByChannelMap> = VideoAiLogByChannelMap[C]
@@ -72,3 +86,4 @@ export type VideoAiLog
     | GrokVideoAiLog
     | DashscopeVideoAiLog
     | RelayVideoAiLog
+    | WuyinVideoAiLog

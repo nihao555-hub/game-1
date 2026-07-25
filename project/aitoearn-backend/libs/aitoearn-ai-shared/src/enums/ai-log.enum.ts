@@ -40,4 +40,5 @@ export enum AiLogChannel {
   Grok = 'grok',
   Relay = 'relay',
   Grsai = 'grsai',
+  Wuyin = 'wuyin',
 }
