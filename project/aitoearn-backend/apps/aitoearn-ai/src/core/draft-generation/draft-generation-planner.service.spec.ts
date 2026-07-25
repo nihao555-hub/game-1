@@ -2,7 +2,11 @@ import { DraftGenerationMemoryContentType } from '@yikart/aitoearn-ai-shared'
 import { AiLogChannel } from '@yikart/mongodb'
 import { describe, expect, it, vi } from 'vitest'
 import { config } from '../../config'
-import { DraftGenerationPlannerService } from './draft-generation-planner.service'
+import {
+  DraftGenerationPlannerService,
+  ImageTextDraftPlanResultSchema,
+  parsePlannerJson,
+} from './draft-generation-planner.service'
 
 const createOpenAIMock = vi.hoisted(() => vi.fn(() => ({
   chat: vi.fn((model: string) => ({ model, provider: 'openai' })),
@@ -159,6 +163,25 @@ describe('draftGenerationPlannerService prompt rules', () => {
     expect(model).toEqual({
       model: 'deepseek-v4-flash',
       provider: 'openai',
+    })
+  })
+
+  it('解析 markdown JSON 围栏中的 planner 输出', () => {
+    const result = parsePlannerJson(`Here is the plan:
+\`\`\`json
+{
+  "title": "探店攻略",
+  "description": "详细介绍",
+  "topics": ["探店", "美食"],
+  "imagePrompts": ["明亮的餐厅环境"]
+}
+\`\`\``, ImageTextDraftPlanResultSchema)
+
+    expect(result).toEqual({
+      title: '探店攻略',
+      description: '详细介绍',
+      topics: ['探店', '美食'],
+      imagePrompts: ['明亮的餐厅环境'],
     })
   })
 })
