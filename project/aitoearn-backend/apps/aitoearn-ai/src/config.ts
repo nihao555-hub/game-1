@@ -8,6 +8,7 @@ import z from 'zod'
 import { dashscopeConfigSchema } from './core/ai/libs/dashscope'
 import { geminiConfigSchema } from './core/ai/libs/gemini'
 import { grokConfigSchema } from './core/ai/libs/grok'
+import { grsaiConfigSchema } from './core/ai/libs/grsai'
 import { openaiConfigSchema } from './core/ai/libs/openai'
 import { relayConfigSchema } from './core/ai/libs/relay/relay.config'
 import { volcengineConfigSchema } from './core/ai/libs/volcengine'
@@ -68,6 +69,7 @@ export const aiModelsConfigSchema = z.object({
       logo: z.string().optional(),
       tags: z.array(i18nObjectSchema).default([]),
       mainTag: z.string().optional(),
+      channel: z.enum(AiLogChannel).default(AiLogChannel.NewApi),
       runtimeModel: z.string().optional(),
       retry: z.number().int().min(0).optional(),
       sizes: z.array(z.string()),
@@ -81,6 +83,7 @@ export const aiModelsConfigSchema = z.object({
       logo: z.string().optional(),
       tags: z.array(i18nObjectSchema).default([]),
       mainTag: z.string().optional(),
+      channel: z.enum(AiLogChannel).default(AiLogChannel.NewApi),
       runtimeModel: z.string().optional(),
       retry: z.number().int().min(0).optional(),
       sizes: z.array(z.string()),
@@ -124,6 +127,7 @@ export const aiConfigSchema = z.object({
   grok: grokConfigSchema,
   dashscope: dashscopeConfigSchema,
   gemini: geminiConfigSchema,
+  grsai: grsaiConfigSchema.optional(),
   relay: relayConfigSchema.optional(),
   anthropic: z.object({
     baseUrl: z.string(),

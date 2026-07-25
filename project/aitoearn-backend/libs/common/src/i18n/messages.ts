@@ -91,6 +91,10 @@ export const messages: Record<ResponseCode, Record<Locale, MessageValue>> = {
     'en-US': template.compile('AI call failed: {{error}}'),
     'zh-CN': template.compile('AI 调用失败：{{error}}'),
   },
+  [ResponseCode.ImageModerationFailed]: {
+    'en-US': 'Image generation was rejected by content moderation',
+    'zh-CN': '图片生成未通过内容审核',
+  },
   [ResponseCode.InvalidAiTaskId]: {
     'en-US': 'Invalid AI task ID',
     'zh-CN': '无效的 AI 任务 ID',

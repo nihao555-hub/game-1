@@ -8,6 +8,7 @@ import OpenAI from 'openai'
 
 import { runWithAiGenerationRetry } from '../ai-generation-retry.util'
 import { GeminiService } from '../libs/gemini/gemini.service'
+import { GrsaiService } from '../libs/grsai'
 import { OpenaiService } from '../libs/openai'
 import { ModelsConfigService } from '../models-config'
 import { RelayMediaResolverService } from '../relay-media'
@@ -35,6 +36,7 @@ export class ImageService {
     private readonly aiLogRepo: AiLogRepository,
     private readonly modelsConfigService: ModelsConfigService,
     private readonly queueService: QueueService,
+    @Optional() private readonly grsaiService?: GrsaiService,
     @Optional() private readonly relayMediaResolver?: RelayMediaResolverService,
   ) { }
 
@@ -52,6 +54,14 @@ export class ImageService {
       : this.modelsConfigService.config.image.edit.find(item => item.name === model)
 
     return modelConfig?.retry ?? 0
+  }
+
+  private getImageModelChannel(model: string, kind: 'generation' | 'edit'): AiLogChannel {
+    const modelConfig = kind === 'generation'
+      ? this.modelsConfigService.config.image.generation.find(item => item.name === model)
+      : this.modelsConfigService.config.image.edit.find(item => item.name === model)
+
+    return modelConfig?.channel ?? AiLogChannel.NewApi
   }
 
   /**
@@ -117,7 +127,7 @@ export class ImageService {
    * 图片生成
    */
   async generation(request: ImageGenerationDto) {
-    const { user, ...params } = request
+    const { user, urls, ...params } = request
     const runtimeModel = this.resolveRuntimeImageModel(params.model, 'generation')
 
     if (!user) {
@@ -129,10 +139,26 @@ export class ImageService {
       delete params.style
     }
 
-    const result = await this.openaiService.createImageGeneration({
-      ...params,
-      model: runtimeModel,
-    } as Omit<OpenAI.Images.ImageGenerateParams, 'user'> & { apiKey?: string })
+    const modelConfig = this.modelsConfigService.config.image.generation.find(item => item.name === params.model)
+    let result: OpenAI.Images.ImagesResponse
+    if (modelConfig?.channel === AiLogChannel.Grsai) {
+      if (!this.grsaiService) {
+        throw new AppException(ResponseCode.AiCallFailed, 'Grsai provider is not configured')
+      }
+      result = await this.grsaiService.createImageGeneration({
+        model: runtimeModel,
+        prompt: params.prompt,
+        aspectRatio: params.size,
+        quality: params.quality,
+        urls,
+      })
+    }
+    else {
+      result = await this.openaiService.createImageGeneration({
+        ...params,
+        model: runtimeModel,
+      } as Omit<OpenAI.Images.ImageGenerateParams, 'user'> & { apiKey?: string })
+    }
 
     for (const image of result.data || []) {
       if (image.url) {
@@ -160,31 +186,48 @@ export class ImageService {
    * 图片编辑
    */
   async edit(request: ImageEditDto) {
-    const { image, mask, user, ...params } = request
+    const { image, mask, user, quality, ...params } = request
     const runtimeModel = this.resolveRuntimeImageModel(params.model, 'edit')
-
-    let imageFile: Uploadable | Uploadable[]
-    if (Array.isArray(image)) {
-      imageFile = await Promise.all(image.map(async (img, index) =>
-        this.getUploadableByUrlOrDataUri(await this.resolveRelayText(img), `image-${index}`),
-      ))
-    }
-    else {
-      imageFile = await this.getUploadableByUrlOrDataUri(await this.resolveRelayText(image), 'image')
-    }
-
-    const maskFile = mask ? await this.getUploadableByUrlOrDataUri(await this.resolveRelayText(mask), 'mask') : undefined
 
     if (runtimeModel === 'gpt-image-1') {
       delete params.response_format
     }
-    const imageResult = await this.openaiService.createImageEdit({
-      ...params,
-      model: runtimeModel,
-      image: imageFile,
-      mask: maskFile,
-      size: params.size as 'auto',
-    })
+    let imageResult: OpenAI.Images.ImagesResponse
+    if (this.getImageModelChannel(params.model, 'edit') === AiLogChannel.Grsai) {
+      if (!this.grsaiService) {
+        throw new AppException(ResponseCode.AiCallFailed, 'Grsai provider is not configured')
+      }
+      const imageUrls = Array.isArray(image)
+        ? await Promise.all(image.map(item => this.resolveRelayText(item)))
+        : [await this.resolveRelayText(image)]
+      imageResult = await this.grsaiService.createImageGeneration({
+        model: runtimeModel,
+        prompt: params.prompt,
+        aspectRatio: params.size,
+        quality,
+        urls: imageUrls,
+      })
+    }
+    else {
+      let imageFile: Uploadable | Uploadable[]
+      if (Array.isArray(image)) {
+        imageFile = await Promise.all(image.map(async (img, index) =>
+          this.getUploadableByUrlOrDataUri(await this.resolveRelayText(img), `image-${index}`),
+        ))
+      }
+      else {
+        imageFile = await this.getUploadableByUrlOrDataUri(await this.resolveRelayText(image), 'image')
+      }
+      const maskFile = mask ? await this.getUploadableByUrlOrDataUri(await this.resolveRelayText(mask), 'mask') : undefined
+
+      imageResult = await this.openaiService.createImageEdit({
+        ...params,
+        model: runtimeModel,
+        image: imageFile,
+        mask: maskFile,
+        size: params.size as 'auto',
+      })
+    }
 
     for (const image of imageResult.data || []) {
       if (image.url) {
@@ -364,6 +407,7 @@ export class ImageService {
       userId,
       userType,
       model: params.model,
+      channel: this.getImageModelChannel(params.model, 'generation'),
       type: AiLogType.Image,
       request: params,
       retry: this.getImageModelRetry(params.model, 'generation'),
@@ -381,6 +425,7 @@ export class ImageService {
       userId,
       userType,
       model: params.model,
+      channel: this.getImageModelChannel(params.model, 'edit'),
       type: AiLogType.Image,
       request: params,
       retry: this.getImageModelRetry(params.model, 'edit'),
@@ -416,7 +461,7 @@ export class ImageService {
       userId,
       userType,
       model: params.model,
-      channel: AiLogChannel.NewApi,
+      channel: this.getImageModelChannel(params.model, 'generation'),
       type: AiLogType.Image,
       request: params,
       status: AiLogStatus.Generating,
@@ -429,7 +474,7 @@ export class ImageService {
       userId,
       userType,
       model: params.model,
-      channel: AiLogChannel.NewApi,
+      channel: this.getImageModelChannel(params.model, 'generation'),
       type: AiLogType.Image,
       retry: this.getImageModelRetry(params.model, 'generation'),
       request: { ...params, user: userId },
@@ -454,7 +499,7 @@ export class ImageService {
       userId,
       userType,
       model: params.model,
-      channel: AiLogChannel.NewApi,
+      channel: this.getImageModelChannel(params.model, 'edit'),
       type: AiLogType.Image,
       request: params,
       status: AiLogStatus.Generating,
@@ -467,7 +512,7 @@ export class ImageService {
       userId,
       userType,
       model: params.model,
-      channel: AiLogChannel.NewApi,
+      channel: this.getImageModelChannel(params.model, 'edit'),
       type: AiLogType.Image,
       retry: this.getImageModelRetry(params.model, 'edit'),
       request: { ...params, user: userId },

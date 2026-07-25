@@ -5,6 +5,7 @@ import { AssetsModule } from './assets'
 import { ChatModule } from './chat'
 import { ImageModule } from './image'
 import { GeminiModule } from './libs/gemini'
+import { GrsaiModule } from './libs/grsai'
 import { OpenaiModule } from './libs/openai'
 import { LogsModule } from './logs'
 import { ModelsConfigModule } from './models-config'
@@ -16,6 +17,7 @@ import { VideoModule } from './video'
     RelayMediaModule.forRoot(config.ai.relay),
     OpenaiModule.forRoot(config.ai.openai),
     GeminiModule.forRoot(config.ai.gemini),
+    ...(config.ai.grsai ? [GrsaiModule.forRoot(config.ai.grsai)] : []),
     ChatModule,
     LogsModule,
     ImageModule,

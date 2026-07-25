@@ -48,7 +48,22 @@ ai:
       - name: gemini-3.1-pro-preview
         description: Gemini 3.1 Pro Preview
         tags: []
-        channel: gemini
+        channel: openai
+        scenes:
+          - web
+          - comment
+          - draft-generation
+        inputModalities:
+          - text
+          - image
+          - audio
+          - video
+        outputModalities:
+          - text
+      - name: gemini-3.1-flash-lite
+        description: Gemini 3.1 Flash Lite
+        tags: []
+        channel: openai
         scenes:
           - web
           - comment
@@ -63,7 +78,7 @@ ai:
       - name: gemini-3.5-flash
         description: Gemini 3.5 Flash
         tags: []
-        channel: gemini
+        channel: openai
         scenes:
           - web
           - comment
@@ -75,95 +90,11 @@ ai:
           - video
         outputModalities:
           - text
-      - name: gemini-3.1-flash-image-preview
-        description: Nano Banana 2
-        tags:
-          - en-US: Sale
-            zh-CN: 限时
-        channel: gemini
-        scenes: []
-        inputModalities:
-          - text
-          - image
-        outputModalities:
-          - image
-      - name: gemini-3-pro-image-preview
-        description: Nano Banana Pro
-        tags: []
-        channel: gemini
-        scenes: []
-        inputModalities:
-          - text
-          - image
-        outputModalities:
-          - image
-      - name: claude-opus-4-6
-        description: Claude Opus 4.6
-        tags: []
-        channel: anthropic
-        scenes:
-          - web
-        inputModalities:
-          - text
-          - image
-        outputModalities:
-          - text
-      - name: claude-sonnet-4-6
-        description: Claude Sonnet 4.6
-        tags: []
-        channel: anthropic
-        scenes:
-          - web
-        inputModalities:
-          - text
-          - image
-        outputModalities:
-          - text
-      - name: gpt-5.4
-        description: GPT 5.4
-        tags:
-          - en-US: Sale
-            zh-CN: 限时
-        channel: openai
-        scenes:
-          - comment
-        inputModalities:
-          - text
-          - image
-        outputModalities:
-          - text
-      - name: gpt-5.5
-        description: GPT 5.5
-        tags:
-          - en-US: Sale
-            zh-CN: 限时
-        channel: openai
-        scenes:
-          - web
-          - comment
-          - draft-generation
-        inputModalities:
-          - text
-          - image
-        outputModalities:
-          - text
-      - name: deepseek-v4-pro
-        description: DeepSeek V4 Pro
-        tags: []
-        channel: deepseek
-        scenes:
-          - web
-          - plugin
-          - comment
-          - draft-generation
-        inputModalities:
-          - text
-        outputModalities:
-          - text
     image:
       generation:
         - name: gpt-image-2
           description: GPT Image 2
+          channel: grsai
           tags:
             - en-US: Sale
               zh-CN: 限时
@@ -202,9 +133,25 @@ ai:
             - medium
             - low
           styles: []
+        - name: gpt-image-2-vip
+          description: GPT Image 2 VIP
+          channel: grsai
+          tags: []
+          retry: 1
+          sizes:
+            - 1024x1024
+            - 1536x1024
+            - 1024x1536
+          qualities:
+            - auto
+            - high
+            - medium
+            - low
+          styles: []
       edit:
         - name: gpt-image-2
           description: GPT Image 2
+          channel: grsai
           tags:
             - en-US: Sale
               zh-CN: 限时
@@ -746,7 +693,7 @@ ai:
             duration: 8
   openai:
     apiKey: ""
-    baseUrl: https://aitoearn.ai/api/ai
+    baseUrl: https://grsai.dakka.com.cn/v1
     timeout: 300000
   volcengine:
     apiKey: ""
@@ -765,6 +712,12 @@ ai:
   gemini:
     apiKey: ""
     baseUrl: https://aitoearn.ai/api/ai
+  grsai:
+    apiKey: ""
+    baseUrl: https://grsai.dakka.com.cn
+    timeout: 600000
+    pollInterval: 5000
+    requestTimeout: 30000
   relay:
     url: https://aitoearn.ai/
     apiKey: ""
@@ -774,7 +727,7 @@ ai:
     apiKey: ""
   draftGeneration:
     planner:
-      defaultModel: gpt-5.5
+      defaultModel: gemini-3.1-flash-lite
     queue:
       lowPriorityMinPriority: 1000
       lowPriorityConcurrency: 2
