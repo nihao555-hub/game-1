@@ -2,7 +2,7 @@ import type { WuyinVideoAiLog, WuyinVideoCallbackDto } from '../video-ai-log.int
 import type { UserVideoGenerationRequestDto } from '../video.dto'
 import { Injectable, Logger } from '@nestjs/common'
 import { AssetsService, StorageProvider } from '@yikart/assets'
-import { AppException, FileUtil, ResponseCode } from '@yikart/common'
+import { AppException, FileUtil, ResponseCode, UserType } from '@yikart/common'
 import { AiLogChannel, AiLogRepository, AiLogStatus, AiLogType, AssetType } from '@yikart/mongodb'
 import { TaskStatus } from '../../../../common'
 import { AiAvailabilityService } from '../../../ai-availability/ai-availability.service'
@@ -30,7 +30,7 @@ export class WuyinVideoService {
 
   async createPackageFromRequest(request: {
     userId: string
-    userType: import('@yikart/common').UserType
+    userType: UserType
     video: string
     templateId?: number
   }): Promise<{ id: string }> {
