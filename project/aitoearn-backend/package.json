@@ -7,7 +7,6 @@
   "scripts": {
     "prepare": "command -v git >/dev/null 2>&1 && npx simple-git-hooks || echo 'Git not available, skipping git hooks setup'",
     "lint": "nx run-many --target=lint --nxBail --outputStyle=static --parallel=\"75%\"",
-    "build": "NODE_OPTIONS=--max-old-space-size=4096 nx run-many --target=build --nxBail --outputStyle=static",
     "ai:serve": "nx serve aitoearn-ai",
     "server:serve": "nx serve aitoearn-server"
   },
