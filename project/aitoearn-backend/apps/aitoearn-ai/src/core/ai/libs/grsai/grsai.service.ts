@@ -41,15 +41,25 @@ export class GrsaiService {
   }
 
   private async submit(request: GrsaiImageGenerationRequest): Promise<string> {
-    const response = await this.request<GrsaiImageSubmitResponse>('/v1/draw/completions', {
+    const providerOptions = request.providerOptions
+    const body: Record<string, unknown> = {
       model: request.model,
       prompt: request.prompt,
       aspectRatio: request.aspectRatio,
-      quality: request.quality,
-      urls: request.urls,
       webHook: '-1',
       shutProgress: true,
-    })
+    }
+    if (providerOptions?.supportsQuality !== false && request.quality) {
+      body['quality'] = request.quality
+    }
+    if (providerOptions?.supportsReferenceImages !== false && request.urls?.length) {
+      body['urls'] = request.urls
+    }
+
+    const response = await this.request<GrsaiImageSubmitResponse>(
+      providerOptions?.endpoint ?? '/v1/draw/completions',
+      body,
+    )
 
     const taskId = response.data?.id
     if (response.code !== 0 || !taskId) {

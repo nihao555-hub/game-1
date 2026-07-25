@@ -37,6 +37,8 @@ export const imageGenerationModelSchema = z.object({
   logo: z.string().optional(),
   tags: z.array(zodI18nString()).default([]),
   mainTag: z.string().optional(),
+  available: z.boolean().default(true).describe('模型当前是否可用'),
+  availabilityReason: z.string().optional().describe('模型不可用原因'),
   sizes: z.array(z.string()).describe('支持的尺寸'),
   qualities: z.array(z.string()).describe('支持的质量选项'),
   styles: z.array(z.string()).describe('支持的风格选项'),
@@ -52,6 +54,8 @@ export const imageEditModelSchema = z.object({
   logo: z.string().optional(),
   tags: z.array(zodI18nString()).default([]),
   mainTag: z.string().optional(),
+  available: z.boolean().default(true).describe('模型当前是否可用'),
+  availabilityReason: z.string().optional().describe('模型不可用原因'),
   sizes: z.array(z.string()).describe('支持的尺寸'),
   maxInputImages: z.number(),
 })

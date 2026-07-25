@@ -93,4 +93,49 @@ describe('grsaiService', () => {
       code: ResponseCode.ImageModerationFailed,
     })
   })
+
+  it('uses model provider metadata for Nano Banana requests', async () => {
+    fetchMock
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        code: 0,
+        data: { id: 'nano-task-1' },
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        code: 0,
+        data: {
+          status: 'succeeded',
+          results: [{ url: 'https://example.com/nano.png' }],
+        },
+      }), { status: 200 }))
+
+    await expect(service.createImageGeneration({
+      model: 'nano-banana-pro',
+      prompt: 'a blue circle',
+      aspectRatio: '1:1',
+      quality: 'low',
+      urls: ['https://example.com/reference.png'],
+      providerOptions: {
+        endpoint: '/v1/draw/nano-banana',
+        supportsQuality: false,
+        supportsReferenceImages: true,
+      },
+    })).resolves.toMatchObject({
+      data: [{ url: 'https://example.com/nano.png' }],
+    })
+
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      new URL('https://grsai.example.com/v1/draw/nano-banana'),
+      expect.objectContaining({
+        body: JSON.stringify({
+          model: 'nano-banana-pro',
+          prompt: 'a blue circle',
+          aspectRatio: '1:1',
+          webHook: '-1',
+          shutProgress: true,
+          urls: ['https://example.com/reference.png'],
+        }),
+      }),
+    )
+  })
 })

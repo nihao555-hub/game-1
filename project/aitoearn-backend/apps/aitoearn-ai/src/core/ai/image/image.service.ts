@@ -151,6 +151,7 @@ export class ImageService {
         aspectRatio: params.size,
         quality: params.quality,
         urls,
+        providerOptions: modelConfig?.providerOptions,
       })
     }
     else {
@@ -200,12 +201,14 @@ export class ImageService {
       const imageUrls = Array.isArray(image)
         ? await Promise.all(image.map(item => this.resolveRelayText(item)))
         : [await this.resolveRelayText(image)]
+      const modelConfig = this.modelsConfigService.config.image.edit.find(item => item.name === params.model)
       imageResult = await this.grsaiService.createImageGeneration({
         model: runtimeModel,
         prompt: params.prompt,
         aspectRatio: params.size,
         quality,
         urls: imageUrls,
+        providerOptions: modelConfig?.providerOptions,
       })
     }
     else {

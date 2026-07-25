@@ -4,6 +4,11 @@ export interface GrsaiImageGenerationRequest {
   aspectRatio?: string
   quality?: string
   urls?: string[]
+  providerOptions?: {
+    endpoint: string
+    supportsQuality?: boolean
+    supportsReferenceImages?: boolean
+  }
 }
 
 export interface GrsaiImageSubmitResponse {

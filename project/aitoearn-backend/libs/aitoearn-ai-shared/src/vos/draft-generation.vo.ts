@@ -64,6 +64,8 @@ export const ImageModelPricingVoSchema = z.object({
 export const ImageModelVoSchema = z.object({
   model: z.string().describe('模型名称'),
   displayName: z.string().describe('展示名称'),
+  available: z.boolean().default(true).describe('模型当前是否可用'),
+  availabilityReason: z.string().optional().describe('模型不可用原因'),
   tags: z.array(zodI18nString()).default([]),
   supportedAspectRatios: z.array(z.string()).describe('支持的图片宽高比列表'),
   maxInputImages: z.number().describe('最多可输入的参考图片数量'),
