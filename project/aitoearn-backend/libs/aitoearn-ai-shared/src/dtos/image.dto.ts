@@ -10,6 +10,7 @@ const imageGenerationSchema = z.object({
   response_format: z.enum(['url', 'b64_json']).optional().describe('返回格式'),
   size: z.string().optional().describe('图片尺寸'),
   style: z.string().optional().describe('图片风格'),
+  urls: z.array(z.string()).optional().describe('参考图片 URL 或 Base64 数据'),
   user: z.string().optional().describe('用户标识符'),
 })
 
@@ -22,6 +23,7 @@ const imageEditSchema = z.object({
   prompt: z.string().min(1).max(4000).describe('编辑描述'),
   mask: z.string().optional().describe('遮罩图片'),
   n: z.int().min(1).max(1).optional().describe('生成图片数量'),
+  quality: z.string().optional().describe('图片质量'),
   size: z.string().optional().describe('图片尺寸'),
   response_format: z.enum(['url', 'b64_json']).optional().describe('返回格式'),
   user: z.string().optional().describe('用户标识符'),

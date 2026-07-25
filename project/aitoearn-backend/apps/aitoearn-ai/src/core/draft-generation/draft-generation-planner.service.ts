@@ -5,7 +5,7 @@ import { Injectable, Optional } from '@nestjs/common'
 import { DraftGenerationMemoryContentType } from '@yikart/aitoearn-ai-shared'
 import { AppException, FileUtil, ResponseCode } from '@yikart/common'
 import { AiLogChannel } from '@yikart/mongodb'
-import { generateText, Output } from 'ai'
+import { generateText } from 'ai'
 import { z } from 'zod'
 import { config } from '../../config'
 import { AiAvailabilityService } from '../ai-availability'
@@ -65,6 +65,59 @@ const AutoMemoryResultSchema = z.object({
 })
 
 export type AutoMemoryResult = z.infer<typeof AutoMemoryResultSchema>
+
+export function parsePlannerJson<T extends Record<string, unknown>>(
+  text: string,
+  schema: z.ZodType<T>,
+): T {
+  const trimmed = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
+  const start = trimmed.indexOf('{')
+  if (start < 0) {
+    throw new Error('Planner response does not contain a JSON object')
+  }
+
+  let depth = 0
+  let inString = false
+  let escaped = false
+  let end = -1
+  for (let index = start; index < trimmed.length; index++) {
+    const char = trimmed[index]
+    if (inString) {
+      if (escaped) {
+        escaped = false
+      }
+      else if (char === '\\') {
+        escaped = true
+      }
+      else if (char === '"') {
+        inString = false
+      }
+      continue
+    }
+    if (char === '"') {
+      inString = true
+    }
+    else if (char === '{') {
+      depth++
+    }
+    else if (char === '}') {
+      depth--
+      if (depth === 0) {
+        end = index + 1
+        break
+      }
+    }
+  }
+  if (end < 0) {
+    throw new Error('Planner response contains an incomplete JSON object')
+  }
+
+  const parsed = schema.safeParse(JSON.parse(trimmed.slice(start, end)))
+  if (!parsed.success) {
+    throw new Error(`Planner response failed schema validation: ${parsed.error.message}`)
+  }
+  return parsed.data
+}
 
 @Injectable()
 export class DraftGenerationPlannerService {
@@ -317,19 +370,34 @@ ${this.formatList(input.memoryItems)}
     referenceImageUrls: string[] = [],
   ): Promise<T> {
     const model = this.createPlannerModel(modelConfig)
-    const messages = this.buildMessages(prompt, referenceImageUrls)
-    const { output } = await this.aiAvailability.execute(
+    return await this.aiAvailability.execute(
       { provider: modelConfig.channel, operation: 'draftGeneration.planner', model: modelConfig.name },
-      async () => await generateText({
-        model,
-        output: Output.object({ schema }),
-        messages,
-        maxRetries: 1,
-        temperature: 0.8,
-      }),
+      async () => {
+        const outputInstruction = '\n\nReturn ONLY one valid JSON object. Do not use markdown fences or add any explanation.'
+        let response = await generateText({
+          model,
+          messages: this.buildMessages(`${prompt}${outputInstruction}`, referenceImageUrls),
+          maxRetries: 0,
+          temperature: 0.8,
+        })
+        try {
+          return parsePlannerJson(response.text, schema)
+        }
+        catch (error) {
+          const errorMessage = error instanceof Error ? error.message : 'unknown schema validation error'
+          response = await generateText({
+            model,
+            messages: this.buildMessages(
+              `${prompt}${outputInstruction}\n\nYour previous response was invalid: ${errorMessage}. Return a corrected JSON object only.`,
+              referenceImageUrls,
+            ),
+            maxRetries: 0,
+            temperature: 0.8,
+          })
+          return parsePlannerJson(response.text, schema)
+        }
+      },
     )
-
-    return output
   }
 
   private buildMessages(prompt: string, referenceImageUrls: string[]): ModelMessage[] {

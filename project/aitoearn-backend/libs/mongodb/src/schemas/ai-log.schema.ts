@@ -214,6 +214,17 @@ export type RelayVideoAiLogRequest = AiLogObject<{
   source?: string
 }>
 
+export type WuyinVideoAiLogRequest = AiLogObject<{
+  model: string
+  prompt?: string
+  size?: string
+  images?: string[]
+  videoUrl?: string
+  duration?: number
+  groupId?: string
+  templateId?: number
+}>
+
 export type VideoAiLogRequest
   = | UserVideoGenerationAiLogRequest
     | VolcengineVideoAiLogRequest
@@ -222,6 +233,7 @@ export type VideoAiLogRequest
     | GrokVideoAiLogRequest
     | DashscopeVideoAiLogRequest
     | RelayVideoAiLogRequest
+    | WuyinVideoAiLogRequest
 
 export type VideoAiLogResponse = AiLogObject<{
   id?: string

@@ -12,12 +12,14 @@ import { GrokLibService, GrokVideoTaskStatus } from '../libs/grok'
 import { OpenaiService } from '../libs/openai'
 import { RelayLibService } from '../libs/relay'
 import { VolcengineService } from '../libs/volcengine'
+import { WuyinService } from '../libs/wuyin'
 import { DashscopeVideoService } from './dashscope'
 import { GrokVideoService } from './grok'
 import { OpenAIVideoService } from './openai'
 import { RelayVideoService } from './relay/relay-video.service'
 import { VideoService } from './video.service'
 import { VolcengineVideoService } from './volcengine/volcengine.service'
+import { WuyinVideoService } from './wuyin/wuyin.service'
 
 @Injectable()
 export class VideoTaskStatusScheduler {
@@ -34,6 +36,8 @@ export class VideoTaskStatusScheduler {
     private readonly grokVideoService: GrokVideoService,
     private readonly dashscopeLibService: DashscopeLibService,
     private readonly dashscopeVideoService: DashscopeVideoService,
+    private readonly wuyinLibService: WuyinService,
+    private readonly wuyinVideoService: WuyinVideoService,
     @Optional() private readonly relayLibService?: RelayLibService,
     @Optional() private readonly relayVideoService?: RelayVideoService,
   ) { }
@@ -109,6 +113,10 @@ export class VideoTaskStatusScheduler {
     else if (channel === AiLogChannel.Dashscope) {
       const result = await this.dashscopeLibService.getVideoTask(taskId)
       await this.dashscopeVideoService.callback(result)
+    }
+    else if (channel === AiLogChannel.Wuyin) {
+      const result = await this.wuyinLibService.getVideoTask(taskId)
+      await this.wuyinVideoService.callback(result)
     }
     else if (channel === AiLogChannel.Relay) {
       if (!this.relayLibService || !this.relayVideoService) {

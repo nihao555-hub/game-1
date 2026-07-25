@@ -8,7 +8,7 @@ logger:
     pretty: false
     singleLine: false
     translateTime: true
-appDomain: ""
+appDomain: ''
 auth:
   secret: change-this-jwt-secret
   internalToken: change-this-secret-token
@@ -48,7 +48,22 @@ ai:
       - name: gemini-3.1-pro-preview
         description: Gemini 3.1 Pro Preview
         tags: []
-        channel: gemini
+        channel: openai
+        scenes:
+          - web
+          - comment
+          - draft-generation
+        inputModalities:
+          - text
+          - image
+          - audio
+          - video
+        outputModalities:
+          - text
+      - name: gemini-3.1-flash-lite
+        description: Gemini 3.1 Flash Lite
+        tags: []
+        channel: openai
         scenes:
           - web
           - comment
@@ -63,7 +78,7 @@ ai:
       - name: gemini-3.5-flash
         description: Gemini 3.5 Flash
         tags: []
-        channel: gemini
+        channel: openai
         scenes:
           - web
           - comment
@@ -75,95 +90,17 @@ ai:
           - video
         outputModalities:
           - text
-      - name: gemini-3.1-flash-image-preview
-        description: Nano Banana 2
-        tags:
-          - en-US: Sale
-            zh-CN: 限时
-        channel: gemini
-        scenes: []
-        inputModalities:
-          - text
-          - image
-        outputModalities:
-          - image
-      - name: gemini-3-pro-image-preview
-        description: Nano Banana Pro
-        tags: []
-        channel: gemini
-        scenes: []
-        inputModalities:
-          - text
-          - image
-        outputModalities:
-          - image
-      - name: claude-opus-4-6
-        description: Claude Opus 4.6
-        tags: []
-        channel: anthropic
-        scenes:
-          - web
-        inputModalities:
-          - text
-          - image
-        outputModalities:
-          - text
-      - name: claude-sonnet-4-6
-        description: Claude Sonnet 4.6
-        tags: []
-        channel: anthropic
-        scenes:
-          - web
-        inputModalities:
-          - text
-          - image
-        outputModalities:
-          - text
-      - name: gpt-5.4
-        description: GPT 5.4
-        tags:
-          - en-US: Sale
-            zh-CN: 限时
-        channel: openai
-        scenes:
-          - comment
-        inputModalities:
-          - text
-          - image
-        outputModalities:
-          - text
-      - name: gpt-5.5
-        description: GPT 5.5
-        tags:
-          - en-US: Sale
-            zh-CN: 限时
-        channel: openai
-        scenes:
-          - web
-          - comment
-          - draft-generation
-        inputModalities:
-          - text
-          - image
-        outputModalities:
-          - text
-      - name: deepseek-v4-pro
-        description: DeepSeek V4 Pro
-        tags: []
-        channel: deepseek
-        scenes:
-          - web
-          - plugin
-          - comment
-          - draft-generation
-        inputModalities:
-          - text
-        outputModalities:
-          - text
     image:
       generation:
         - name: gpt-image-2
           description: GPT Image 2
+          channel: grsai
+          providerOptions:
+            endpoint: /v1/draw/completions
+            supportsQuality: true
+            supportsReferenceImages: true
+          available: false
+          availabilityReason: Grsai 当前任务执行失败
           tags:
             - en-US: Sale
               zh-CN: 限时
@@ -202,9 +139,63 @@ ai:
             - medium
             - low
           styles: []
+        - name: gpt-image-2-vip
+          description: GPT Image 2 VIP
+          channel: grsai
+          providerOptions:
+            endpoint: /v1/draw/completions
+            supportsQuality: true
+            supportsReferenceImages: true
+          available: false
+          availabilityReason: Grsai 当前任务长时间未完成
+          tags: []
+          retry: 1
+          sizes:
+            - 1024x1024
+            - 1536x1024
+            - 1024x1536
+          qualities:
+            - auto
+            - high
+            - medium
+            - low
+          styles: []
+        - name: nano-banana-pro
+          description: Nano Banana Pro
+          channel: grsai
+          providerOptions:
+            endpoint: /v1/draw/nano-banana
+            supportsQuality: false
+            supportsReferenceImages: true
+          available: true
+          sizes:
+            - 1:1
+            - 3:4
+            - 4:3
+            - 9:16
+            - 16:9
+          qualities: []
+          styles: []
+        - name: nano-banana-2
+          description: Nano Banana 2
+          channel: grsai
+          providerOptions:
+            endpoint: /v1/draw/nano-banana
+            supportsQuality: false
+            supportsReferenceImages: true
+          available: true
+          sizes:
+            - 1:1
+            - 3:4
+            - 4:3
+            - 9:16
+            - 16:9
+          qualities: []
+          styles: []
       edit:
         - name: gpt-image-2
           description: GPT Image 2
+          channel: grsai
           tags:
             - en-US: Sale
               zh-CN: 限时
@@ -240,541 +231,78 @@ ai:
           maxInputImages: 16
     video:
       generation:
-        - name: seedance-2-fast-beta
-          description: Seedance 2.0 Fast Beta
-          tags:
-            - en-US: Sale
-              zh-CN: 限时
-            - en-US: Supports human subject video generation
-              zh-CN: 支持真人素材生成
-            - en-US: Input videos do not count toward tokens
-              zh-CN: 输入视频免计算token
-          channel: relay
-          retry: 1
-          modes:
-            - text2video
-            - image2video
-            - multi-image2video
-            - multi-ref
-          resolutions:
-            - 480p
-            - 720p
-          durations:
-            - 4
-            - 5
-            - 6
-            - 7
-            - 8
-            - 9
-            - 10
-            - 11
-            - 12
-            - 13
-            - 14
-            - 15
-          maxInputImages: 9
-          inputConstraints:
-            images:
-              maxCount: 9
-            videos:
-              maxCount: 3
-              formats:
-                - mp4
-                - mov
-              minDuration: 2
-              maxDuration: 15
-              maxTotalDuration: 15
-              maxSizeMb: 50
-              minAspectRatio: 0.4
-              maxAspectRatio: 2.5
-              minWidth: 300
-              maxWidth: 6000
-              minPixels: 409600
-              maxPixels: 2086876
-              minFps: 24
-              maxFps: 60
-            audios:
-              maxCount: 3
-              formats:
-                - wav
-                - mp3
-              minDuration: 2
-              maxDuration: 15
-              maxTotalDuration: 15
-              maxSizeMb: 15
-          aspectRatios:
-            - 21:9
-            - 16:9
-            - 4:3
-            - 1:1
-            - 3:4
-            - 9:16
-          defaults:
-            resolution: 720p
-            aspectRatio: 16:9
-            duration: 6
-        - name: seedance-2-beta
-          description: Seedance 2.0 Beta
-          tags:
-            - en-US: Sale
-              zh-CN: 限时
-            - en-US: Supports human subject video generation
-              zh-CN: 支持真人素材生成
-            - en-US: Input videos do not count toward tokens
-              zh-CN: 输入视频免计算token
-          channel: relay
-          retry: 1
-          modes:
-            - text2video
-            - image2video
-            - multi-image2video
-            - multi-ref
-          resolutions:
-            - 720p
-          durations:
-            - 4
-            - 5
-            - 6
-            - 7
-            - 8
-            - 9
-            - 10
-            - 11
-            - 12
-            - 13
-            - 14
-            - 15
-          maxInputImages: 9
-          inputConstraints:
-            images:
-              maxCount: 9
-            videos:
-              maxCount: 3
-              formats:
-                - mp4
-                - mov
-              minDuration: 2
-              maxDuration: 15
-              maxTotalDuration: 15
-              maxSizeMb: 50
-              minAspectRatio: 0.4
-              maxAspectRatio: 2.5
-              minWidth: 300
-              maxWidth: 6000
-              minPixels: 409600
-              maxPixels: 2086876
-              minFps: 24
-              maxFps: 60
-            audios:
-              maxCount: 3
-              formats:
-                - wav
-                - mp3
-              minDuration: 2
-              maxDuration: 15
-              maxTotalDuration: 15
-              maxSizeMb: 15
-          aspectRatios:
-            - 21:9
-            - 16:9
-            - 4:3
-            - 1:1
-            - 3:4
-            - 9:16
-          defaults:
-            resolution: 720p
-            aspectRatio: 16:9
-            duration: 6
-        - name: seedance-2-beta-1080p
-          description: Seedance 2.0 Beta 1080p
-          tags:
-            - en-US: Sale
-              zh-CN: 限时
-            - en-US: Supports human subject video generation
-              zh-CN: 支持真人素材生成
-            - en-US: Input videos do not count toward tokens
-              zh-CN: 输入视频免计算token
-          channel: relay
-          retry: 1
-          modes:
-            - text2video
-            - image2video
-            - multi-image2video
-            - multi-ref
-          resolutions:
-            - 1080p
-          durations:
-            - 8
-            - 9
-            - 10
-            - 11
-            - 12
-            - 13
-            - 14
-            - 15
-          maxInputImages: 9
-          inputConstraints:
-            images:
-              maxCount: 9
-            videos:
-              maxCount: 3
-              formats:
-                - mp4
-                - mov
-              minDuration: 2
-              maxDuration: 15
-              maxTotalDuration: 15
-              maxSizeMb: 50
-              minAspectRatio: 0.4
-              maxAspectRatio: 2.5
-              minWidth: 300
-              maxWidth: 6000
-              minPixels: 409600
-              maxPixels: 2086876
-              minFps: 24
-              maxFps: 60
-            audios:
-              maxCount: 3
-              formats:
-                - wav
-                - mp3
-              minDuration: 2
-              maxDuration: 15
-              maxTotalDuration: 15
-              maxSizeMb: 15
-          aspectRatios:
-            - 16:9
-            - 9:16
-            - 1:1
-          defaults:
-            resolution: 1080p
-            aspectRatio: 16:9
-            duration: 8
-        - name: happyhorse-1.1
-          description: HappyHorse 1.1
+        - name: google-omni
+          description: Google Omni
           tags: []
-          channel: relay
+          channel: wuyin
+          retry: 1
           modes:
             - text2video
             - image2video
             - multi-image2video
             - video2video
           resolutions:
-            - 720P
-            - 1080P
+            - 1280x720
+            - 720x1280
           durations:
-            - 3
-            - 4
             - 5
-            - 6
-            - 7
-            - 8
-            - 9
             - 10
-            - 11
-            - 12
-            - 13
-            - 14
-            - 15
-          maxInputImages: 9
-          aspectRatios:
-            - 16:9
-            - 9:16
-            - 1:1
-            - 4:3
-            - 3:4
-          defaults:
-            resolution: 720P
-            aspectRatio: 9:16
-            duration: 5
-        - name: doubao-seedance-2-0-260128
-          description: Seedance 2.0
-          tags: []
-          channel: relay
-          modes:
-            - text2video
-            - image2video
-            - flf2video
-            - multi-image2video
-            - multi-ref
-          resolutions:
-            - 720p
-            - 1080p
-          durations:
-            - 4
-            - 5
-            - 6
-            - 7
-            - 8
-            - 9
-            - 10
-            - 11
-            - 12
-            - 13
-            - 14
-            - 15
-          maxInputImages: 9
-          inputConstraints:
-            images:
-              maxCount: 9
-            videos:
-              maxCount: 3
-              formats:
-                - mp4
-                - mov
-              minDuration: 2
-              maxDuration: 15
-              maxTotalDuration: 15
-              maxSizeMb: 50
-              minAspectRatio: 0.4
-              maxAspectRatio: 2.5
-              minWidth: 300
-              maxWidth: 6000
-              minPixels: 409600
-              maxPixels: 2086876
-              minFps: 24
-              maxFps: 60
-            audios:
-              maxCount: 3
-              formats:
-                - wav
-                - mp3
-              minDuration: 2
-              maxDuration: 15
-              maxTotalDuration: 15
-              maxSizeMb: 15
-          aspectRatios:
-            - 16:9
-            - 4:3
-            - 1:1
-            - 3:4
-            - 9:16
-            - 21:9
-            - adaptive
-          defaults:
-            resolution: 720p
-            aspectRatio: adaptive
-            duration: 5
-        - name: doubao-seedance-2-0-fast-260128
-          description: Seedance 2.0 Fast
-          tags: []
-          channel: relay
-          modes:
-            - text2video
-            - image2video
-            - flf2video
-            - multi-image2video
-            - multi-ref
-          resolutions:
-            - 720p
-          durations:
-            - 4
-            - 5
-            - 6
-            - 7
-            - 8
-            - 9
-            - 10
-            - 11
-            - 12
-            - 13
-            - 14
-            - 15
-          maxInputImages: 9
-          inputConstraints:
-            images:
-              maxCount: 9
-            videos:
-              maxCount: 3
-              formats:
-                - mp4
-                - mov
-              minDuration: 2
-              maxDuration: 15
-              maxTotalDuration: 15
-              maxSizeMb: 50
-              minAspectRatio: 0.4
-              maxAspectRatio: 2.5
-              minWidth: 300
-              maxWidth: 6000
-              minPixels: 409600
-              maxPixels: 2086876
-              minFps: 24
-              maxFps: 60
-            audios:
-              maxCount: 3
-              formats:
-                - wav
-                - mp3
-              minDuration: 2
-              maxDuration: 15
-              maxTotalDuration: 15
-              maxSizeMb: 15
-          aspectRatios:
-            - 16:9
-            - 4:3
-            - 1:1
-            - 3:4
-            - 9:16
-            - 21:9
-            - adaptive
-          defaults:
-            resolution: 720p
-            aspectRatio: adaptive
-            duration: 5
-        - name: grok-imagine-video
-          description: Grok Video
-          tags: []
-          channel: relay
-          modes:
-            - text2video
-            - image2video
-            - multi-image2video
-            - video2video
-          resolutions:
-            - 720p
-          durations:
-            - 1
-            - 2
-            - 3
-            - 4
-            - 5
-            - 6
-            - 7
-            - 8
-            - 9
-            - 10
-            - 11
-            - 12
-            - 13
-            - 14
-            - 15
           maxInputImages: 7
+          inputConstraints:
+            images:
+              maxCount: 7
+            videos:
+              maxCount: 1
           aspectRatios:
-            - 1:1
             - 16:9
             - 9:16
-            - 4:3
-            - 3:4
-            - 3:2
-            - 2:3
           defaults:
-            aspectRatio: 9:16
-            duration: 8
-        - name: grok-video-3-10s
-          description: Grok Video 10s
-          tags:
-            - en-US: Sale
-              zh-CN: 限时
-          channel: relay
-          modes:
-            - text2video
-            - image2video
-            - multi-image2video
-          resolutions:
-            - 720p
-          durations:
-            - 10
-          maxInputImages: 5
-          aspectRatios:
-            - 2:3
-            - 3:2
-            - 1:1
-          defaults:
-            aspectRatio: 2:3
+            resolution: 1280x720
+            aspectRatio: 16:9
             duration: 10
-        - name: grok-imagine-video-1.5-preview
-          description: Grok Video 1.5 Preview
-          tags:
-            - en-US: Sale
-              zh-CN: 限时
-          channel: relay
-          modes:
-            - image2video
-          resolutions:
-            - 720p
-          durations:
-            - 10
-            - 11
-            - 12
-            - 13
-            - 14
-            - 15
-          maxInputImages: 1
-          aspectRatios:
-            - 2:3
-            - 3:2
-            - 1:1
-          defaults:
-            aspectRatio: 2:3
-            duration: 10
-        - name: grok-imagine-video-1.5
-          description: Grok Video 1.5
-          tags: []
-          channel: relay
-          modes:
-            - image2video
-          resolutions:
-            - 720p
-          durations:
-            - 1
-            - 2
-            - 3
-            - 4
-            - 5
-            - 6
-            - 7
-            - 8
-            - 9
-            - 10
-            - 11
-            - 12
-            - 13
-            - 14
-            - 15
-          maxInputImages: 1
-          aspectRatios:
-            - 1:1
-            - 16:9
-            - 9:16
-            - 4:3
-            - 3:4
-            - 3:2
-            - 2:3
-          defaults:
-            aspectRatio: 9:16
-            duration: 8
   openai:
-    apiKey: ""
-    baseUrl: https://aitoearn.ai/api/ai
+    apiKey: ''
+    baseUrl: https://grsai.dakka.com.cn/v1
     timeout: 300000
   volcengine:
-    apiKey: ""
+    apiKey: ''
     baseUrl: https://ark.cn-beijing.volces.com/
-    accessKeyId: ""
-    secretAccessKey: ""
-    spaceName: ""
-    playbackBaseUrl: ""
-    urlAuthPrimaryKey: ""
+    accessKeyId: ''
+    secretAccessKey: ''
+    spaceName: ''
+    playbackBaseUrl: ''
+    urlAuthPrimaryKey: ''
   grok:
-    apiKey: ""
+    apiKey: ''
     baseUrl: https://api.x.ai
   dashscope:
-    apiKey: ""
+    apiKey: ''
     baseUrl: https://dashscope.aliyuncs.com
   gemini:
-    apiKey: ""
+    apiKey: ''
     baseUrl: https://aitoearn.ai/api/ai
+  grsai:
+    apiKey: ''
+    baseUrl: https://grsai.dakka.com.cn
+    timeout: 600000
+    pollInterval: 5000
+    requestTimeout: 30000
+  wuyin:
+    apiKey: ''
+    baseUrl: https://api.wuyinkeji.com
+    timeout: 1800000
+    pollInterval: 10000
+    requestTimeout: 30000
   relay:
     url: https://aitoearn.ai/
-    apiKey: ""
+    apiKey: ''
     timeout: 300000
   anthropic:
     baseUrl: https://aitoearn.ai/api/ai
-    apiKey: ""
+    apiKey: ''
   draftGeneration:
     planner:
-      defaultModel: gpt-5.5
+      defaultModel: gemini-3.1-flash-lite
     queue:
       lowPriorityMinPriority: 1000
       lowPriorityConcurrency: 2
@@ -782,6 +310,8 @@ ai:
       - model: gpt-image-2
         displayName: GPT Image 2
         runtimeModel: gpt-image-2
+        available: false
+        availabilityReason: Grsai 当前任务执行失败
         queuePriority: 1
         tags:
           - en-US: Sale
@@ -797,6 +327,36 @@ ai:
           - 16:9
           - 9:16
         maxInputImages: 16
+        pricing:
+          - resolution: 1K
+          - resolution: 2K
+          - resolution: 4K
+      - model: nano-banana-pro
+        displayName: Nano Banana Pro
+        runtimeModel: nano-banana-pro
+        available: true
+        supportedAspectRatios:
+          - 1:1
+          - 3:4
+          - 4:3
+          - 9:16
+          - 16:9
+        maxInputImages: 14
+        pricing:
+          - resolution: 1K
+          - resolution: 2K
+          - resolution: 4K
+      - model: nano-banana-2
+        displayName: Nano Banana 2
+        runtimeModel: nano-banana-2
+        available: true
+        supportedAspectRatios:
+          - 1:1
+          - 3:4
+          - 4:3
+          - 9:16
+          - 16:9
+        maxInputImages: 14
         pricing:
           - resolution: 1K
           - resolution: 2K

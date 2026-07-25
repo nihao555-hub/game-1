@@ -8,9 +8,11 @@ import z from 'zod'
 import { dashscopeConfigSchema } from './core/ai/libs/dashscope'
 import { geminiConfigSchema } from './core/ai/libs/gemini'
 import { grokConfigSchema } from './core/ai/libs/grok'
+import { grsaiConfigSchema } from './core/ai/libs/grsai'
 import { openaiConfigSchema } from './core/ai/libs/openai'
 import { relayConfigSchema } from './core/ai/libs/relay/relay.config'
 import { volcengineConfigSchema } from './core/ai/libs/volcengine'
+import { wuyinConfigSchema } from './core/ai/libs/wuyin'
 
 const videoModelInputConstraintSchema = z.object({
   maxCount: z.number().int().min(0).optional(),
@@ -68,7 +70,15 @@ export const aiModelsConfigSchema = z.object({
       logo: z.string().optional(),
       tags: z.array(i18nObjectSchema).default([]),
       mainTag: z.string().optional(),
+      channel: z.enum(AiLogChannel).default(AiLogChannel.NewApi),
       runtimeModel: z.string().optional(),
+      providerOptions: z.object({
+        endpoint: z.string(),
+        supportsQuality: z.boolean().default(true),
+        supportsReferenceImages: z.boolean().default(true),
+      }).optional(),
+      available: z.boolean().default(true),
+      availabilityReason: z.string().optional(),
       retry: z.number().int().min(0).optional(),
       sizes: z.array(z.string()),
       qualities: z.array(z.string()),
@@ -81,7 +91,15 @@ export const aiModelsConfigSchema = z.object({
       logo: z.string().optional(),
       tags: z.array(i18nObjectSchema).default([]),
       mainTag: z.string().optional(),
+      channel: z.enum(AiLogChannel).default(AiLogChannel.NewApi),
       runtimeModel: z.string().optional(),
+      providerOptions: z.object({
+        endpoint: z.string(),
+        supportsQuality: z.boolean().default(true),
+        supportsReferenceImages: z.boolean().default(true),
+      }).optional(),
+      available: z.boolean().default(true),
+      availabilityReason: z.string().optional(),
       retry: z.number().int().min(0).optional(),
       sizes: z.array(z.string()),
       maxInputImages: z.number(),
@@ -124,6 +142,8 @@ export const aiConfigSchema = z.object({
   grok: grokConfigSchema,
   dashscope: dashscopeConfigSchema,
   gemini: geminiConfigSchema,
+  grsai: grsaiConfigSchema.optional(),
+  wuyin: wuyinConfigSchema.optional(),
   relay: relayConfigSchema.optional(),
   anthropic: z.object({
     baseUrl: z.string(),
@@ -144,6 +164,8 @@ export const aiConfigSchema = z.object({
       model: z.string().describe('对外模型名'),
       displayName: z.string().describe('展示名称'),
       runtimeModel: z.string().optional().describe('实际调用的上游模型名'),
+      available: z.boolean().default(true).describe('模型当前是否可用'),
+      availabilityReason: z.string().optional().describe('模型不可用原因'),
       queuePriority: z.number().int().min(1).max(2097152).optional().describe('BullMQ priority，数值越小优先级越高'),
       tags: z.array(i18nObjectSchema).default([]),
       supportedAspectRatios: z.array(z.string()).describe('支持的图片宽高比列表'),

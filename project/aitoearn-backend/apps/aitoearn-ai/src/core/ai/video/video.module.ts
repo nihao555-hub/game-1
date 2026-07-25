@@ -9,6 +9,7 @@ import { VideoTaskStatusScheduler } from './video-task-status.scheduler'
 import { VideoController } from './video.controller'
 import { VideoService } from './video.service'
 import { VolcengineVideoModule } from './volcengine'
+import { WuyinVideoModule } from './wuyin'
 
 const relayVideoModule = RelayVideoModule.forRoot(config.ai.relay)
 
@@ -20,9 +21,10 @@ const relayVideoModule = RelayVideoModule.forRoot(config.ai.relay)
     GrokVideoModule,
     DashscopeVideoModule,
     relayVideoModule,
+    WuyinVideoModule,
   ],
   controllers: [VideoController],
   providers: [VideoService, VideoTaskStatusScheduler],
-  exports: [VideoService, VolcengineVideoModule, OpenAIVideoModule, GrokVideoModule, DashscopeVideoModule, relayVideoModule],
+  exports: [VideoService, VolcengineVideoModule, OpenAIVideoModule, GrokVideoModule, DashscopeVideoModule, relayVideoModule, WuyinVideoModule],
 })
 export class VideoModule {}
