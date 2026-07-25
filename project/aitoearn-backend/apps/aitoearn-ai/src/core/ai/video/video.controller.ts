@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
 import { GetToken, Public, TokenInfo } from '@yikart/aitoearn-auth'
 import { ApiDoc, ParseObjectIdPipe, UserType } from '@yikart/common'
-import { ListVideoTasksQueryDto, VideoGenerationRequestDto } from './video.dto'
+import { ListVideoTasksQueryDto, VideoGenerationRequestDto, VideoPackageRequestDto } from './video.dto'
 import { VideoService } from './video.service'
 import {
   ListVideoTasksResponseVo,
@@ -41,6 +41,24 @@ export class VideoController {
     @Body() body: VideoGenerationRequestDto,
   ): Promise<VideoGenerationResponseVo> {
     const response = await this.videoService.userVideoGeneration({
+      userId: token.id,
+      userType: UserType.User,
+      ...body,
+    })
+    return VideoGenerationResponseVo.create(response)
+  }
+
+  @ApiDoc({
+    summary: 'Package Video',
+    body: VideoPackageRequestDto.schema,
+    response: VideoGenerationResponseVo,
+  })
+  @Post('/video/packages')
+  async videoPackage(
+    @GetToken() token: TokenInfo,
+    @Body() body: VideoPackageRequestDto,
+  ): Promise<VideoGenerationResponseVo> {
+    const response = await this.videoService.userVideoPackage({
       userId: token.id,
       userType: UserType.User,
       ...body,

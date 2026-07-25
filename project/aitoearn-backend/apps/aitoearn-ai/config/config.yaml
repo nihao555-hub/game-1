@@ -8,7 +8,7 @@ logger:
     pretty: false
     singleLine: false
     translateTime: true
-appDomain: ""
+appDomain: ''
 auth:
   secret: change-this-jwt-secret
   internalToken: change-this-secret-token

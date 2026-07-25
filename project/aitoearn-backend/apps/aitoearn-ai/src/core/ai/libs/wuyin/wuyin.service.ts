@@ -27,6 +27,19 @@ export class WuyinService {
     )
   }
 
+  async createVideoPackageTask(video: string, templateId?: number): Promise<WuyinVideoSubmitResponse> {
+    return this.aiAvailability.execute(
+      { provider: 'wuyin', operation: 'createVideoPackageTask', model: 'video-package' },
+      () => this.request<WuyinVideoSubmitResponse>('/api/async/video_package', {
+        method: 'POST',
+        body: {
+          video,
+          template_id: templateId,
+        },
+      }),
+    )
+  }
+
   async getVideoTask(taskId: string): Promise<WuyinVideoResultResponse> {
     return this.aiAvailability.execute(
       { provider: 'wuyin', operation: 'getVideoTask' },

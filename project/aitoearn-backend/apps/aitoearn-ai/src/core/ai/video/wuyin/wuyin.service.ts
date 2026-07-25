@@ -20,12 +20,50 @@ export class WuyinVideoService {
     private readonly aiAvailability: AiAvailabilityService,
   ) {}
 
-  private async toAccessibleUrl(url: string): Promise<string> {
+  async toAccessibleVideoUrl(url: string): Promise<string> {
     const parsed = this.storageProvider.parsePathFromUrl(url)
     if (parsed.startsWith('http')) {
       return url
     }
     return this.storageProvider.toPresignedUrl(url)
+  }
+
+  async createPackageFromRequest(request: {
+    userId: string
+    userType: import('@yikart/common').UserType
+    video: string
+    templateId?: number
+  }): Promise<{ id: string }> {
+    const startedAt = new Date()
+    const result = await this.aiAvailability.executeAsync(
+      { provider: 'wuyin', operation: 'videoPackage', model: 'video-package' },
+      () => this.wuyinService.createVideoPackageTask(request.video, request.templateId),
+      response => response.data?.id ?? '',
+    )
+    const taskId = result.data?.id
+    if (!taskId) {
+      throw new AppException(ResponseCode.AiCallFailed, result.msg || 'Wuyin package task id is missing')
+    }
+    const aiLog = await this.aiLogRepo.create({
+      userId: request.userId,
+      userType: request.userType,
+      taskId,
+      model: 'video-package',
+      channel: AiLogChannel.Wuyin,
+      startedAt,
+      type: AiLogType.Video,
+      request: {
+        model: 'video-package',
+        videoUrl: request.video,
+        templateId: request.templateId,
+      },
+      response: {
+        id: taskId,
+        status: 0,
+      },
+      status: AiLogStatus.Generating,
+    })
+    return { id: aiLog.id }
   }
 
   private collectImages(request: UserVideoGenerationRequestDto): string[] {
@@ -53,7 +91,7 @@ export class WuyinVideoService {
           ? imageUrls.join(',')
           : undefined,
         duration: request.duration,
-        video: videoUrl ? await this.toAccessibleUrl(videoUrl) : undefined,
+        video: videoUrl ? await this.toAccessibleVideoUrl(videoUrl) : undefined,
       }),
       response => response.data?.id ?? '',
     )
@@ -109,16 +147,17 @@ export class WuyinVideoService {
     }
 
     const elapsedMs = Date.now() - wuyinAiLog.startedAt.getTime()
-    const videoUrl = result.data?.result?.[0]
-    if (status === 2 && videoUrl) {
-      const uploaded = await this.assetsService.uploadFromUrl(wuyinAiLog.userId, {
+    const videoUrls = result.data?.result ?? []
+    if (status === 2 && videoUrls.length > 0) {
+      const uploaded = await Promise.all(videoUrls.map(videoUrl => this.assetsService.uploadFromUrl(wuyinAiLog.userId, {
         url: videoUrl,
         type: AssetType.AiVideo,
-      }, wuyinAiLog.model)
+      }, wuyinAiLog.model)))
       const callbackData: WuyinVideoCallbackDto = {
         id: taskId,
         status,
-        videoUrl: uploaded.asset.path,
+        videoUrl: uploaded[0].asset.path,
+        videoUrls: uploaded.map(item => item.asset.path),
       }
       const updated = await this.aiLogRepo.updateByIdAndStatus(wuyinAiLog.id, AiLogStatus.Generating, {
         $set: {
@@ -170,7 +209,7 @@ export class WuyinVideoService {
 
   extractInput(request: WuyinVideoAiLog['request']) {
     return {
-      prompt: request.prompt,
+      prompt: request.prompt ?? '',
       images: request.images,
       videoUrl: request.videoUrl,
       duration: request.duration,

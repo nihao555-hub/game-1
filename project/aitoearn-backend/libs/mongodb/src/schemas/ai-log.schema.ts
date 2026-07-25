@@ -216,12 +216,13 @@ export type RelayVideoAiLogRequest = AiLogObject<{
 
 export type WuyinVideoAiLogRequest = AiLogObject<{
   model: string
-  prompt: string
+  prompt?: string
   size?: string
   images?: string[]
   videoUrl?: string
   duration?: number
   groupId?: string
+  templateId?: number
 }>
 
 export type VideoAiLogRequest

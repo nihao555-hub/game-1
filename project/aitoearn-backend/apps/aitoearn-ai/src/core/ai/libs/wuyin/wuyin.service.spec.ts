@@ -79,4 +79,25 @@ describe('wuyinService', () => {
       }),
     )
   })
+
+  it('submits video packaging requests with the template id', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({
+      code: 200,
+      data: { id: 'package-task-1', count: '11' },
+    }), { status: 200 }))
+
+    await expect(service.createVideoPackageTask('https://example.com/video.mp4', 10)).resolves.toMatchObject({
+      data: { id: 'package-task-1', count: '11' },
+    })
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      new URL('https://wuyin.example.com/api/async/video_package'),
+      expect.objectContaining({
+        body: JSON.stringify({
+          video: 'https://example.com/video.mp4',
+          template_id: 10,
+        }),
+      }),
+    )
+  })
 })

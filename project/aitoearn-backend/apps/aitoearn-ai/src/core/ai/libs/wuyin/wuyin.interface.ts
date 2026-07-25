@@ -4,6 +4,7 @@ export interface WuyinVideoGenerationRequest {
   images?: string
   duration?: number
   video?: string
+  template_id?: number
 }
 
 export interface WuyinVideoSubmitResponse {

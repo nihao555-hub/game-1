@@ -56,6 +56,7 @@ export interface WuyinVideoCallbackDto {
   id: string
   status: 0 | 1 | 2 | 3
   videoUrl?: string
+  videoUrls?: string[]
   error?: string
 }
 

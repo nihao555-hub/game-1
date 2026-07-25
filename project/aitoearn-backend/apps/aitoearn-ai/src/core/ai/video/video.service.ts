@@ -1,6 +1,6 @@
 import { Injectable, Logger, Optional } from '@nestjs/common'
 import { AssetsService, VideoMetadataService } from '@yikart/assets'
-import { AppException, FileUtil, ResponseCode } from '@yikart/common'
+import { AppException, FileUtil, ResponseCode, UserType } from '@yikart/common'
 import {
   AiLogChannel,
   AiLogRepository,
@@ -24,6 +24,7 @@ import {
   UserVideoGenerationRequestDto,
   UserVideoTaskQueryDto,
   VideoGenerationModelsQueryDto,
+  VideoPackageRequestDto,
 } from './video.dto'
 import { VideoTaskInput } from './video.vo'
 import { VolcengineVideoService } from './volcengine/volcengine.service'
@@ -112,6 +113,17 @@ export class VideoService {
 
     return {
       id: response.id,
+      status: TaskStatus.Submitted,
+    }
+  }
+
+  async userVideoPackage(request: VideoPackageRequestDto & { userId: string, userType: UserType }) {
+    const result = await this.wuyinVideoService.createPackageFromRequest({
+      ...request,
+      video: await this.wuyinVideoService.toAccessibleVideoUrl(request.video),
+    })
+    return {
+      id: result.id,
       status: TaskStatus.Submitted,
     }
   }
