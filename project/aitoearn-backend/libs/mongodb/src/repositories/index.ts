@@ -13,6 +13,7 @@ import { MediaGroupRepository } from './media-group.repository'
 import { MediaRepository } from './media.repository'
 import { OAuth2CredentialRepository } from './oauth2-credential.repository'
 import { PublishRecordRepository } from './publish-record.repository'
+import { RoleAssetRepository } from './role-asset.repository'
 import { UserRepository } from './user.repository'
 
 export * from './account-group.repository'
@@ -31,6 +32,7 @@ export * from './media-group.repository'
 export * from './media.repository'
 export * from './oauth2-credential.repository'
 export * from './publish-record.repository'
+export * from './role-asset.repository'
 export * from './user.repository'
 
 export const repositories = [
@@ -50,4 +52,5 @@ export const repositories = [
   OAuth2CredentialRepository,
   ContentGenerationTaskRepository,
   DraftGenerationMemoryRepository,
+  RoleAssetRepository,
 ] as const

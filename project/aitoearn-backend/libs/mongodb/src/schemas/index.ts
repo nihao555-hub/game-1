@@ -15,6 +15,7 @@ import { OAuth2Credential, OAuth2CredentialSchema } from './oauth2-credential.sc
 import { PublishDayInfo, PublishDayInfoSchema } from './publish-day-info.schema'
 import { PublishInfo, PublishInfoSchema } from './publish-info.schema'
 import { PublishRecord, PublishRecordSchema } from './publish-record.schema'
+import { RoleAsset, RoleAssetSchema } from './role-asset.schema'
 import {
   User,
   UserSchema,
@@ -37,6 +38,7 @@ export * from './oauth2-credential.schema'
 export * from './publish-day-info.schema'
 export * from './publish-info.schema'
 export * from './publish-record.schema'
+export * from './role-asset.schema'
 export * from './user.schema'
 
 export const schemas = [
@@ -58,4 +60,5 @@ export const schemas = [
   { name: ContentGenerationTask.name, schema: ContentGenerationTaskSchema },
   { name: DraftGenerationMemory.name, schema: DraftGenerationMemorySchema },
   { name: Asset.name, schema: AssetSchema },
+  { name: RoleAsset.name, schema: RoleAssetSchema },
 ] as const

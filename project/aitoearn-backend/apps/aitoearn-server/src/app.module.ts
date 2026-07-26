@@ -19,6 +19,7 @@ import { RelayModule } from './core/channels/relay/relay.module'
 import { ContentMcpModule } from './core/content/content-mcp.module'
 import { ContentModule } from './core/content/content.module'
 import { PublishModule } from './core/publish-record/publish-record.module'
+import { RoleAssetModule } from './core/role-asset/role-asset.module'
 import { ShortLinkModule } from './core/short-link/short-link.module'
 import { UnifiedMcpModule } from './core/unified-mcp/unified-mcp.module'
 import { UserModule } from './core/user/user.module'
@@ -70,6 +71,7 @@ import { UserModule } from './core/user/user.module'
     ContentModule,
     ChannelsModule,
     PublishModule,
+    RoleAssetModule,
     ShortLinkModule,
     ApiKeyModule,
     RelayModule,
